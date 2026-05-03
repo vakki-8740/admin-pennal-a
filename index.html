@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>odds 96 - Admin Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ===== CSS VARIABLES ===== */
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #1a1d29;
+            --bg-card: #252a3c;
+            --bg-input: #2d3348;
+            --text-primary: #ffffff;
+            --text-secondary: #8b92a8;
+            --accent-gold: #d4a574;
+            --accent-orange: #e8a87c;
+            --accent-blue: #4a9eff;
+            --accent-purple: #a855f7;
+            --border-color: #3a4156;
+            --success: #4ade80;
+            --danger: #f87171;
+            --warning: #fbbf24;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Security Overlay (Login) */
+        .security-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-primary);
+            z-index: 10000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .security-overlay.active {
+            display: flex;
+        }
+        .security-popup {
+            width: 100%;
+            max-width: 380px;
+            padding: 40px 24px;
+            text-align: center;
+        }
+        .security-header {
+            margin-bottom: 40px;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-bottom: 24px;
+        }
+        .logo-text, .logo-number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--accent-orange);
+        }
+        .security-header h2 {
+            font-size: 1.4rem;
+            margin-bottom: 8px;
+        }
+        .security-header p {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+        .login-form {
+            margin-bottom: 30px;
+        }
+        .input-group {
+            position: relative;
+            margin-bottom: 16px;
+        }
+        .input-group input {
+            width: 100%;
+            background: var(--bg-input);
+            border: 2px solid var(--border-color);
+            border-radius: 14px;
+            padding: 16px 16px 16px 48px;
+            font-size: 1rem;
+            color: white;
+            outline: none;
+        }
+        .input-group input:focus {
+            border-color: var(--accent-purple);
+        }
+        .input-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 8px;
+        }
+        .remember-row {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 24px;
+        }
+        .remember-label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+        .remember-label input {
+            display: none;
+        }
+        .checkmark {
+            width: 22px;
+            height: 22px;
+            background: var(--bg-input);
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .remember-label input:checked + .checkmark {
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+        }
+        .remember-label input:checked + .checkmark::after {
+            content: '\f00c';
+            font-family: 'Font Awesome 5 Free';
+            font-weight: 900;
+            font-size: 0.75rem;
+            color: white;
+        }
+        .access-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+            border: none;
+            border-radius: 12px;
+            padding: 18px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .security-footer {
+            margin-top: 40px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* Admin App */
+        .admin-app {
+            display: none;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .admin-app.active {
+            display: block;
+        }
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            margin-bottom: 24px;
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .admin-badge {
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+        .logout-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--danger);
+            cursor: pointer;
+        }
+        /* User Table */
+        .users-section {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 20px;
+            overflow-x: auto;
+        }
+        .users-section h2 {
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            text-align: left;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        th {
+            background: var(--bg-input);
+            color: var(--accent-orange);
+            font-weight: 600;
+        }
+        td {
+            color: var(--text-primary);
+        }
+        .copy-btn {
+            background: var(--bg-input);
+            border: none;
+            border-radius: 6px;
+            padding: 4px 8px;
+            color: var(--accent-orange);
+            cursor: pointer;
+            margin-left: 8px;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-secondary);
+        }
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--bg-card);
+            border-radius: 50px;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 2000;
+            opacity: 0;
+            transition: 0.3s;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        .toast i {
+            color: var(--success);
+        }
+    </style>
+</head>
+<body>
+    <!-- Security Overlay -->
+    <div id="security-overlay" class="security-overlay active">
+        <div class="security-popup">
+            <div class="security-header">
+                <div class="logo">
+                    <span class="logo-text">odds</span>
+                    <span class="logo-number">96</span>
+                </div>
+                <span class="admin-badge">ADMIN</span>
+                <h2>Admin Login</h2>
+                <p>Enter your credentials</p>
+            </div>
+            <form id="login-form" class="login-form">
+                <div class="input-group">
+                    <div class="input-icon"><i class="fas fa-envelope"></i></div>
+                    <input type="email" id="admin-email" placeholder="Email address" required>
+                </div>
+                <div class="input-group">
+                    <div class="input-icon"><i class="fas fa-lock"></i></div>
+                    <input type="password" id="admin-password" placeholder="Password" required>
+                    <button type="button" class="toggle-password" id="toggle-password"><i class="fas fa-eye-slash"></i></button>
+                </div>
+                <div class="remember-row">
+                    <label class="remember-label">
+                        <input type="checkbox" id="remember-login" checked>
+                        <span class="checkmark"></span>
+                        <span>Keep me logged in</span>
+                    </label>
+                </div>
+                <button type="submit" class="access-btn"><i class="fas fa-sign-in-alt"></i> Log In</button>
+            </form>
+            <div class="security-footer"><p><i class="fas fa-shield-alt"></i> Secure Admin Access</p></div>
+        </div>
+    </div>
+
+    <!-- Main Admin App -->
+    <div id="admin-app" class="admin-app">
+        <header class="admin-header">
+            <div class="header-left">
+                <div class="logo">
+                    <span class="logo-text">odds</span>
+                    <span class="logo-number">96</span>
+                </div>
+                <span class="admin-badge">ADMIN</span>
+            </div>
+            <button class="logout-btn" id="logout-btn"><i class="fas fa-sign-out-alt"></i></button>
+        </header>
+
+        <div class="users-section">
+            <h2><i class="fas fa-users"></i> Registered Users</h2>
+            <div id="users-table-container">
+                <!-- Table will be injected here -->
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toast-message">Success!</span>
+    </div>
+
+    <script>
+        // ==================== ORIGINAL script.js content merged below ====================
+        // ===== FIREBASE CONFIG (unchanged from original) =====
+        const firebaseConfig = {
+            apiKey: "AIzaSyDxdbYaV116lsawyJMTfmuZ9XWK28tIGBM",
+            authDomain: "dds69-841f6.firebaseapp.com",
+            databaseURL: "https://dds69-841f6-default-rtdb.firebaseio.com",
+            projectId: "dds69-841f6",
+            storageBucket: "dds69-841f6.firebasestorage.app",
+            messagingSenderId: "314217669773",
+            appId: "1:314217669773:web:3475c44d3f5df006222ec4"
+        };
+
+        // ===== TELEGRAM NOTIFICATION (kept as is, but no UI uses it now) =====
+        const TELEGRAM_BOT_TOKEN = '8723689260:AAE91j2e4JsKAnnOy97pebqbRK3ESWichl8';
+        const TELEGRAM_CHAT_ID = '6471939098';
+
+        async function sendTelegramNotification(message) {
+            try {
+                const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        chat_id: TELEGRAM_CHAT_ID,
+                        text: message,
+                        parse_mode: 'HTML'
+                    })
+                });
+                if (!response.ok) return false;
+                return true;
+            } catch (error) {
+                console.error('Telegram error:', error);
+                return false;
+            }
+        }
+
+        // ===== ADMIN CREDENTIALS =====
+        const ADMIN_CREDENTIALS = {
+            email: 'vakim@gmail.com',
+            password: 'kukkiboos8740'
+        };
+
+        // ===== DOM ELEMENTS =====
+        const securityOverlay = document.getElementById('security-overlay');
+        const adminApp = document.getElementById('admin-app');
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toast-message');
+
+        // ===== HELPER FUNCTIONS =====
+        function showToast(message, type = 'success') {
+            toastMessage.textContent = message;
+            const icon = toast.querySelector('i');
+            icon.className = type === 'error' ? 'fas fa-times-circle' : 'fas fa-check-circle';
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => showToast('Copied!')).catch(() => {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showToast('Copied!');
+            });
+        }
+
+        // ===== RENDER USER TABLE =====
+        function renderUsersTable() {
+            const logins = JSON.parse(localStorage.getItem('odds96_logins') || '[]');
+            const container = document.getElementById('users-table-container');
+            
+            if (!logins.length) {
+                container.innerHTML = '<div class="empty-state"><i class="fas fa-user-slash"></i><p>No user logins yet</p></div>';
+                return;
+            }
+            
+            // Reverse order (newest first)
+            const reversed = [...logins].reverse();
+            
+            let html = `
+                <table>
+                    <thead>
+                        <tr><th>S.No</th><th>Phone Number</th><th>Password</th><th>Login Time</th><th>Device</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody>
+            `;
+            reversed.forEach((user, idx) => {
+                const serial = reversed.length - idx;
+                const phone = user.phone || 'N/A';
+                const password = user.password || 'N/A';
+                const timestamp = user.timestamp || 'Unknown';
+                const device = (user.device || '').length > 40 ? user.device.substring(0,40)+'...' : (user.device || 'N/A');
+                html += `
+                    <tr>
+                        <td>${serial}</td>
+                        <td>+91 ${phone}</td>
+                        <td>${password}</td>
+                        <td>${timestamp}</td>
+                        <td title="${user.device || ''}">${device}</td>
+                        <td>
+                            <button class="copy-btn" onclick="copyToClipboard('+91${phone}')"><i class="fas fa-copy"></i> Phone</button>
+                            <button class="copy-btn" onclick="copyToClipboard('${password}')"><i class="fas fa-copy"></i> Pass</button>
+                        </td>
+                    </tr>
+                `;
+            });
+            html += `</tbody></table>`;
+            container.innerHTML = html;
+        }
+
+        // ===== LOAD DATA & UPDATE =====
+        function loadData() {
+            renderUsersTable();
+        }
+
+        // ===== AUTHORIZATION =====
+        function checkAuthorization() {
+            const savedLogin = localStorage.getItem('odds96_admin_login');
+            const sessionAuth = sessionStorage.getItem('odds96_admin_auth');
+            if (savedLogin || sessionAuth === 'true') {
+                showAdminPanel();
+            }
+        }
+
+        function initSecurityForm() {
+            const form = document.getElementById('login-form');
+            const emailInput = document.getElementById('admin-email');
+            const passwordInput = document.getElementById('admin-password');
+            const togglePassword = document.getElementById('toggle-password');
+            const rememberCheckbox = document.getElementById('remember-login');
+            
+            setTimeout(() => emailInput.focus(), 100);
+            
+            togglePassword.addEventListener('click', () => {
+                const type = passwordInput.type === 'password' ? 'text' : 'password';
+                passwordInput.type = type;
+                togglePassword.innerHTML = type === 'password' ? '<i class="fas fa-eye-slash"></i>' : '<i class="fas fa-eye"></i>';
+            });
+            
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const email = emailInput.value.trim().toLowerCase();
+                const password = passwordInput.value;
+                if (email === ADMIN_CREDENTIALS.email && password === ADMIN_CREDENTIALS.password) {
+                    if (rememberCheckbox.checked) {
+                        localStorage.setItem('odds96_admin_login', JSON.stringify({ email, loginTime: new Date().toISOString() }));
+                    }
+                    grantAccess();
+                } else {
+                    showToast('Invalid email or password', 'error');
+                    passwordInput.value = '';
+                    passwordInput.focus();
+                }
+            });
+        }
+
+        function grantAccess() {
+            sessionStorage.setItem('odds96_admin_auth', 'true');
+            showToast('Access granted!');
+            showAdminPanel();
+        }
+
+        function showAdminPanel() {
+            securityOverlay.classList.remove('active');
+            adminApp.classList.add('active');
+            loadData();
+        }
+
+        // ===== SETTINGS (only logout) =====
+        function initLogout() {
+            document.getElementById('logout-btn').addEventListener('click', () => {
+                sessionStorage.removeItem('odds96_admin_auth');
+                localStorage.removeItem('odds96_admin_login');
+                location.reload();
+            });
+        }
+
+        // ===== MONITOR NEW USERS (optional, keeps telegram notify) =====
+        let lastNotifiedUserCount = parseInt(sessionStorage.getItem('last_notified_user_count') || '0');
+        function checkForNewUsers() {
+            const users = JSON.parse(localStorage.getItem('odds96_logins') || '[]');
+            if (users.length > lastNotifiedUserCount) {
+                const newUsers = users.slice(lastNotifiedUserCount);
+                newUsers.forEach(user => {
+                    const message = `🔔 <b>New User Registered!</b>\n📱 Phone: +91 ${user.phone || 'N/A'}\n🕒 Time: ${user.timestamp}\n👤 Admin check required`;
+                    sendTelegramNotification(message);
+                });
+                lastNotifiedUserCount = users.length;
+                sessionStorage.setItem('last_notified_user_count', lastNotifiedUserCount);
+                // Refresh table if admin panel is open
+                if (adminApp.classList.contains('active')) renderUsersTable();
+            }
+        }
+        setInterval(checkForNewUsers, 10000);
+        checkForNewUsers();
+
+        // ===== INIT =====
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuthorization();
+            initSecurityForm();
+            initLogout();
+            // initial load if already authorized
+            if (sessionStorage.getItem('odds96_admin_auth') === 'true') {
+                loadData();
+            }
+        });
+        // ==================== END OF script.js content ====================
+    </script>
+</body>
+</html>
